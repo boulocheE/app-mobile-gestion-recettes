@@ -1,5 +1,6 @@
-package com.example.myr
+package com.example.myr.ui.accueil
 
+import android.R
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.getValue
+import com.example.myr.ui.navigation.BottomBarSpacer
 
 
 /**
@@ -288,7 +290,7 @@ fun RecipeCardExactStyle(
         }
 
         Image(
-            painter = painterResource(id = android.R.drawable.ic_menu_gallery),
+            painter = painterResource(id = R.drawable.ic_menu_gallery),
             contentDescription = title,
             modifier = Modifier
                 .size(imageSize)

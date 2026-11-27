@@ -1,5 +1,6 @@
-package com.example.myr
+package com.example.myr.ui.explorer
 
+import android.R
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,8 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-
+import com.example.myr.ui.navigation.BottomBarSpacer
 
 
 /**
@@ -47,9 +47,9 @@ data class Dossier(
 )
 
 val dossiersDemo = listOf(
-    Dossier("Fruity Family", 15, 12, Color(0xFFFFE3E0), android.R.drawable.ic_menu_gallery),
-    Dossier("Crimson Dimsums", 10, 6, Color(0xFFE0EFFF), android.R.drawable.ic_menu_gallery),
-    Dossier("Nutty Desserts", 58, 102, Color(0xFFFFF2D0), android.R.drawable.ic_menu_gallery)
+    Dossier("Fruity Family", 15, 12, Color(0xFFFFE3E0), R.drawable.ic_menu_gallery),
+    Dossier("Crimson Dimsums", 10, 6, Color(0xFFE0EFFF), R.drawable.ic_menu_gallery),
+    Dossier("Nutty Desserts", 58, 102, Color(0xFFFFF2D0), R.drawable.ic_menu_gallery)
 )
 
 

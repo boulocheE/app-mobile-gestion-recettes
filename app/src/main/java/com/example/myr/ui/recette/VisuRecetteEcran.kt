@@ -1,5 +1,6 @@
-package com.example.myr
+package com.example.myr.ui.recette
 
+import android.R
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,10 +18,12 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,33 +41,44 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
-
+import com.example.myr.data.local.entities.Recette
+import com.example.myr.ui.navigation.BottomBarSpacer
 
 /**
- * Écran **Stateful** présentant le détail complet d'une recette.
- *
- * **Design & Animation :**
- * L'écran est divisé en deux couches (`Box`) :
- * 1. Une grande image de fond fixe.
- * 2. Un panneau de contenu (les instructions).
- *
- * **Comportement dynamique :**
- * L'écran observe continuellement la position du défilement (`scrollState.value`) via
- * un `derivedStateOf`. Lorsque l'utilisateur fait défiler l'écran vers le bas, l'application
- * calcule automatiquement (via des paliers de pixels) quelle est l'étape de la recette
- * actuellement visible à l'écran, et la met en évidence visuellement.
+ * TODO :
+ * 1. Revoir le code sur la visu pour faire la gestion avec le ViewModel
+ * 2. Faire le système des couleurs dans un fichier à part
+ * 3. Faire une meilleure visu pour quand on a une erreur, un chargement etc
  */
+
+
 @Composable
-@Preview
-fun VisuRecetteEcran() {
+fun VisuRecetteEcran(vm: RecetteViewModel, idRecette: Long) {
+    val etat by remember(idRecette) { vm.recette(idRecette) }.collectAsState()
+
+    when (val e = etat) {
+        RecetteUiState.Chargement -> Box(Modifier.fillMaxSize(), Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        RecetteUiState.Introuvable -> Box(Modifier.fillMaxSize(), Alignment.Center) {
+            Text("Cette recette n'existe pas")
+        }
+        is RecetteUiState.Erreur -> Box(Modifier.fillMaxSize(), Alignment.Center) {
+            Text(e.message)
+        }
+        is RecetteUiState.Succes -> ContenuRecette(e.recette)
+    }
+}
+
+
+@Composable
+fun ContenuRecette(r: Recette) {
     val scrollState = rememberScrollState()
     val yellowAccent = Color(0xFFFFD54F)
 
-    var nbPersonnes by remember { mutableStateOf("4") }
+    var nbPersonnes by remember { mutableStateOf(r.nbrPrs) }
     // Variable d'état pour gérer le "slide" : 0 = Ingrédients, 1 = Étapes
     var indexOnglet by remember { mutableIntStateOf(0) }
 
@@ -78,12 +92,16 @@ fun VisuRecetteEcran() {
         }
     }
 
-    val note = 4
+    val note = r.note ?: 0
     val maxEtoiles = 5
+
+    val nom = r.nom
+    val dureeCuisson = r.dureeCuisson
+    val dureePrepa = r.dureePrepa
 
     Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
         Image(
-            painter = painterResource(id = android.R.drawable.ic_menu_gallery),
+            painter = painterResource(id = R.drawable.ic_menu_gallery),
             contentDescription = "Image de la recette",
             modifier = Modifier
                 .fillMaxWidth()
@@ -109,7 +127,7 @@ fun VisuRecetteEcran() {
                     .padding(start = 24.dp, top = 24.dp, end = 24.dp)
             ) {
                 // En-tête : Titre
-                Text(text = "Crepes with Orange and Honey", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text(text = nom, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 Text(text = "Western", fontSize = 14.sp, color = Color.Gray, modifier = Modifier.padding(top = 4.dp))
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -177,8 +195,8 @@ fun VisuRecetteEcran() {
                     ) {
                         IconButton(
                             onClick = {
-                                val actuel = nbPersonnes.toIntOrNull() ?: 1
-                                if (actuel > 1) nbPersonnes = (actuel - 1).toString()
+                                val actuel = nbPersonnes
+                                if (actuel > 1) nbPersonnes = actuel - 1
                             },
                             modifier = Modifier.size(36.dp)
                         ) {
@@ -186,8 +204,8 @@ fun VisuRecetteEcran() {
                         }
 
                         BasicTextField(
-                            value = nbPersonnes,
-                            onValueChange = { nbPersonnes = it.filter { char -> char.isDigit() } },
+                            value = nbPersonnes.toString(),
+                            onValueChange = { nbPersonnes },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             textStyle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = Color.Black),
                             modifier = Modifier.width(32.dp)
@@ -195,8 +213,8 @@ fun VisuRecetteEcran() {
 
                         IconButton(
                             onClick = {
-                                val actuel = nbPersonnes.toIntOrNull() ?: 1
-                                nbPersonnes = (actuel + 1).toString()
+                                val actuel = nbPersonnes
+                                nbPersonnes = actuel + 1
                             },
                             modifier = Modifier.size(36.dp).background(yellowAccent, CircleShape)
                         ) {

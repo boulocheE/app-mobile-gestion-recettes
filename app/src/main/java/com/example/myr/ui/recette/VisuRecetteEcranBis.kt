@@ -1,5 +1,6 @@
-package com.example.myr
+package com.example.myr.ui.recette
 
+import android.R
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -41,7 +42,7 @@ fun VisuRecetteEcranBis() {
 
         // 1. Image avec effet Parallax
         Image(
-            painter = painterResource(id = android.R.drawable.ic_menu_gallery),
+            painter = painterResource(id = R.drawable.ic_menu_gallery),
             contentDescription = "Image de la recette",
             modifier = Modifier
                 .fillMaxWidth()

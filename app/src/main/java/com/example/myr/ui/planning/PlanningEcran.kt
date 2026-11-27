@@ -1,6 +1,7 @@
-package com.example.myr
+package com.example.myr.ui.planning
 
 
+import android.R
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,6 +41,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myr.ui.stockbatch.PlatBatch
+import com.example.myr.ui.stockbatch.couleurUrgence
+import com.example.myr.ui.stockbatch.dateExpirationCourte
+import com.example.myr.ui.stockbatch.platsBatchDemo
+import com.example.myr.ui.stockbatch.portionsReservees
+import com.example.myr.ui.navigation.BottomBarSpacer
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -101,16 +108,16 @@ data class RepasPlanifie(
 private data class Cellule(val dateMs: Long, val creneau: Creneau)
 
 val recettesPlanDemo = listOf(
-    RecettePlan("Mexican Egg Mix", "15 min", Color(0xFFE0EFFF), android.R.drawable.ic_menu_gallery),
-    RecettePlan("Italian Baked", "20 min", Color(0xFFFFF2D0), android.R.drawable.ic_menu_gallery),
-    RecettePlan("Crêpes orange et miel", "35 min", Color(0xFFFFE3E0), android.R.drawable.ic_menu_gallery)
+    RecettePlan("Mexican Egg Mix", "15 min", Color(0xFFE0EFFF), R.drawable.ic_menu_gallery),
+    RecettePlan("Italian Baked", "20 min", Color(0xFFFFF2D0), R.drawable.ic_menu_gallery),
+    RecettePlan("Crêpes orange et miel", "35 min", Color(0xFFFFE3E0), R.drawable.ic_menu_gallery)
 )
 
 
 
 /** Convertisseur utilitaire transformant un objet [PlatBatch] (du stock) en [RecettePlan] */
 private fun PlatBatch.versRecette() =
-    RecettePlan(nom, "Restes", stockage.couleur, android.R.drawable.ic_menu_gallery, id)
+    RecettePlan(nom, "Restes", stockage.couleur, R.drawable.ic_menu_gallery, id)
 
 
 private val fmtCle = SimpleDateFormat("yyyy-MM-dd", Locale.US)

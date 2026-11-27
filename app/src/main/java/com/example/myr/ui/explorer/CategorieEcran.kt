@@ -1,5 +1,6 @@
-package com.example.myr
+package com.example.myr.ui.explorer
 
+import android.R
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import com.example.myr.ui.navigation.BottomBarSpacer
 
 
 /**
@@ -55,11 +56,11 @@ data class Categorie(
  * Liste de données statique utilisée pour le mode Preview et le prototypage.
  */
 val categoriesDemo = listOf(
-    Categorie("Fruits", 24, Color(0xFFFFD9BD), android.R.drawable.ic_menu_gallery),
-    Categorie("Meat", 18, Color(0xFFD5E8C8), android.R.drawable.ic_menu_gallery),
-    Categorie("Sushi", 12, Color(0xFFFFF0D0), android.R.drawable.ic_menu_gallery),
-    Categorie("Fries", 9, Color(0xFFF9C6CF), android.R.drawable.ic_menu_gallery),
-    Categorie("Desserts", 31, Color(0xFFFFF59D), android.R.drawable.ic_menu_gallery)
+    Categorie("Fruits", 24, Color(0xFFFFD9BD), R.drawable.ic_menu_gallery),
+    Categorie("Meat", 18, Color(0xFFD5E8C8), R.drawable.ic_menu_gallery),
+    Categorie("Sushi", 12, Color(0xFFFFF0D0), R.drawable.ic_menu_gallery),
+    Categorie("Fries", 9, Color(0xFFF9C6CF), R.drawable.ic_menu_gallery),
+    Categorie("Desserts", 31, Color(0xFFFFF59D), R.drawable.ic_menu_gallery)
 )
 
 

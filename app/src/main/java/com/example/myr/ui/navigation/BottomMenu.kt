@@ -1,4 +1,4 @@
-package com.example.myr
+package com.example.myr.ui.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
