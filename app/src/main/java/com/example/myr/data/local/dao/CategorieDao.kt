@@ -13,7 +13,7 @@ interface CategorieDao {
     @Query("SELECT * FROM categorie ORDER BY nom")
     fun getAll(): Flow<List<Categorie>>
 
-    @Insert()
+    @Insert
     suspend fun insertCategorie(plat: Categorie)
 
     @Update

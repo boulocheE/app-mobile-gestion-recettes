@@ -13,7 +13,7 @@ interface CouleurDao {
     @Query("SELECT * FROM couleur ORDER BY nom")
     fun getAll(): Flow<List<Couleur>>
 
-    @Insert()
+    @Insert
     suspend fun insertCouleur(plat: Couleur)
 
     @Update
