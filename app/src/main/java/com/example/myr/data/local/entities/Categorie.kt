@@ -5,6 +5,13 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+
+enum class TypeCategorie {
+    RECETTE,
+    INGREDIENT
+}
+
+
 @Entity(
     tableName = "categorie",
     foreignKeys = [
@@ -23,5 +30,6 @@ data class Categorie(
     val nom: String,
     val photo: String? = null,
     val eCatPrincipale: Boolean,
+    val typeCategorie: TypeCategorie,
     val idCouleur: Long? = null
 )

@@ -15,7 +15,7 @@ import androidx.room.Index
             onDelete = ForeignKey.SET_NULL
         ),
         ForeignKey(
-            entity = Categorie::class,
+            entity = Dossier::class,
             parentColumns = ["idDossier"],
             childColumns = ["idDossier"],
             onDelete = ForeignKey.SET_NULL

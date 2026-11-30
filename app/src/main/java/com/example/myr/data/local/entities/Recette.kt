@@ -21,7 +21,7 @@ data class Recette(
     @PrimaryKey(autoGenerate = true)
     val idRecette: Long = 0,
     val nom: String,
-    val description: String?,
+    val description: String? = null,
     val niveau: Int,              // 1 = facile, 2 = moyen, 3 = difficile
     val dureePrepa: Int,          // en minutes
     val dureeCuisson: Int,        // en minutes

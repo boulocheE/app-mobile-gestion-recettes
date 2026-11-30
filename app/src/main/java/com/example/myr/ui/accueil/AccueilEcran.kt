@@ -1,25 +1,44 @@
 package com.example.myr.ui.accueil
 
-import android.R
+import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -29,186 +48,247 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.runtime.getValue
+import com.example.myr.data.local.entities.Categorie
+import com.example.myr.data.local.entities.TypeCategorie
 import com.example.myr.ui.navigation.BottomBarSpacer
+import com.example.myr.ui.theme.CouleurEtoile
+import com.example.myr.ui.theme.Espace
+import com.example.myr.ui.theme.MyrTheme
+import com.example.myr.ui.theme.TailleIcone
 
+// ---------------------------------------------------------------------------
+// Constantes propres à cet écran
+// ---------------------------------------------------------------------------
+
+// Tailles de composants (elles décrivent un élément précis, pas un espacement du thème)
+private val TailleControle = 52.dp          // champ de recherche et bouton filtre
+private val TailleBoutonProfil = 44.dp
+private val LargeurCarte = 200.dp
+private val TailleImageCarte = 100.dp
+private val HauteurBadgeSave = 32.dp
+private val TailleBulleCategorie = 60.dp
+private val TailleEmoji = 32.sp
+private val EpaisseurBordure = 1.dp
+
+// Les cartes ont un fond pastel fixe, identique en clair et en sombre.
+// Le texte posé dessus reste donc fixe lui aussi (il ne suit pas le thème).
+// Les pastels viendront plus tard de la table Couleur.
+private val PastelBleu = Color(0xFFE0EFFF)
+private val PastelJaune = Color(0xFFFFF2D0)
+private val PastelOrange = Color(0xFFFFF0E6)
+private val TexteSurPastel = Color(0xFF1C1B1F)
+private val TexteDiscretSurPastel = Color(0xFF757575)
+private val FondBlanc = Color.White
+private val PastilleSurPastel = Color.Black.copy(alpha = 0.06f)
+
+private const val ICONE_PAR_DEFAUT = "🍽️"
+
+// ---------------------------------------------------------------------------
+// Écran
+// ---------------------------------------------------------------------------
+
+/** Version "connectée" : lit l'état du ViewModel et le passe à l'écran d'affichage. */
+@Composable
+fun HomePage(vm: AccueilViewModel) {
+    val categories by vm.categoriesPrincipales.collectAsState()
+
+    VisuHomePage(categories = categories)
+}
 
 /**
- * Écran d'accueil principal de l'application de recettes.
+ * Écran d'accueil principal de l'application de recettes (affichage uniquement).
  *
- * Ce composant "Stateful" gère un défilement vertical global et orchestre trois sections majeures :
- * 1. Un en-tête contenant l'accès au profil utilisateur, une barre de recherche interactive et un bouton de filtrage.
- * 2. Une section "Top Recipes" présentant une liste de cartes de recettes défilables horizontalement.
- * 3. Une section de catégories (Fruits, Viandes, etc.) également défilable horizontalement.
+ * Il ne connaît pas le ViewModel : il reçoit des données simples, ce qui permet de
+ * l'afficher dans un @Preview. Trois sections dans un défilement vertical :
+ * 1. En-tête : profil, barre de recherche et bouton de filtrage.
+ * 2. "Top Recipes" : cartes de recettes défilables horizontalement.
+ * 3. Catégories principales, également défilables horizontalement.
  */
 @Composable
-@Preview
-fun HomePage() {
-    val scrollState = rememberScrollState()
-
+fun VisuHomePage(categories: List<Categorie>) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8F9FA)) // Fond gris très clair
-            .padding(top = 40.dp)
-            .verticalScroll(scrollState)
+            .background(MaterialTheme.colorScheme.background)
+            .padding(top = Espace.xxl)
+            .verticalScroll(rememberScrollState())
     ) {
-        var query by remember { mutableStateOf("") }
+        EnteteProfil()
 
+        Spacer(modifier = Modifier.height(Espace.m))
 
-        // EN-TÊTE : profil + recherche
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.End
-        ) {
-            // Icône de profil en haut à droite
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .background(Color.Black.copy(alpha = 0.06f), CircleShape)
-                    .clip(CircleShape)
-                    .clickable { /* TODO ouvrir le profil */ },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Default.Person,
-                    contentDescription = "Profil",
-                    tint = Color.DarkGray,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
+        BarreRechercheFiltre()
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Espace.xl))
 
-        // Barre de recherche + bouton filtres
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            TextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(52.dp),
-                placeholder = { Text("Search recipes", fontSize = 14.sp, color = Color.Gray) },
-                leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = "Rechercher", tint = Color.Gray)
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(26.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Black.copy(alpha = 0.06f),
-                    unfocusedContainerColor = Color.Black.copy(alpha = 0.06f),
-                    focusedIndicatorColor = Color.Transparent,   // supprime le trait du bas
-                    unfocusedIndicatorColor = Color.Transparent
-                )
-            )
+        SectionTopRecettes()
 
-            // Bouton filtres
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xFFE57373))
-                    .clickable { /* ouvrir les filtres */ },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Default.FilterList,
-                    contentDescription = "Filtres",
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
+        Spacer(modifier = Modifier.height(Espace.xxl))
 
-        Spacer(modifier = Modifier.height(32.dp))
-
-        // SECTION : TOP RECETTES
-        Text(
-            text = "Top Recipes",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 24.dp)
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Défilement horizontal pour les cartes
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            RecipeCardExactStyle(
-                title = "Mexican Egg Mix",
-                rating = "4.5",
-                time = "15 min",
-                description = "A gentle combination of healthy chicken veggies with a Mexican taste.",
-                backgroundColor = Color(0xFFE0EFFF) // Bleu pastel
-            )
-            RecipeCardExactStyle(
-                title = "Italian Baked",
-                rating = "4.8",
-                time = "20 min",
-                description = "Italian baked spicy chicken green beans based together with cheese.",
-                backgroundColor = Color(0xFFFFF2D0) // Jaune pastel
-            )
-        }
-
-        Spacer(modifier = Modifier.height(40.dp))
-
-        // SECTION : CATÉGORIES
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(20.dp) // Espacement régulier
-        ) {
-            CategoryExactItemStyle(icon = "🍎", name = "Fruits", bgColor = Color(0xFFFFF0E6))
-            CategoryExactItemStyle(icon = "🥩", name = "Meat", bgColor = Color(0xFFFFF0E6))
-            CategoryExactItemStyle(icon = "🍣", name = "Sushi", bgColor = Color(0xFFFFF0E6))
-            CategoryExactItemStyle(icon = "🍟", name = "Fries", bgColor = Color(0xFFFFF0E6))
-        }
-
+        SectionCategories(categories)
 
         BottomBarSpacer()
     }
 }
 
+@Composable
+private fun EnteteProfil() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Espace.l),
+        horizontalArrangement = Arrangement.End
+    ) {
+        Box(
+            modifier = Modifier
+                .size(TailleBoutonProfil)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable { /* TODO ouvrir le profil */ },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = "Profil",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(TailleIcone.l)
+            )
+        }
+    }
+}
 
+@Composable
+private fun BarreRechercheFiltre() {
+    var query by remember { mutableStateOf("") }
+    val fondChamp = MaterialTheme.colorScheme.surfaceVariant
+    val texteDiscret = MaterialTheme.colorScheme.onSurfaceVariant
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Espace.l),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Espace.sm)
+    ) {
+        TextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier
+                .weight(1f)
+                .height(TailleControle),
+            placeholder = {
+                Text(
+                    text = "Search recipes",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = texteDiscret
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Rechercher",
+                    tint = texteDiscret
+                )
+            },
+            singleLine = true,
+            shape = CircleShape,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = fondChamp,
+                unfocusedContainerColor = fondChamp,
+                focusedIndicatorColor = Color.Transparent,    // supprime le trait du bas
+                unfocusedIndicatorColor = Color.Transparent
+            )
+        )
+
+        Box(
+            modifier = Modifier
+                .size(TailleControle)
+                .clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.secondary)
+                .clickable { /* ouvrir les filtres */ },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.FilterList,
+                contentDescription = "Filtres",
+                tint = MaterialTheme.colorScheme.onSecondary,
+                modifier = Modifier.size(TailleIcone.l)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SectionTopRecettes() {
+    Text(
+        text = "Top Recipes",
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.padding(horizontal = Espace.l)
+    )
+
+    Spacer(modifier = Modifier.height(Espace.m))
+
+    // Données d'exemple : à remplacer par la liste venant du ViewModel
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = Espace.l),
+        horizontalArrangement = Arrangement.spacedBy(Espace.m)
+    ) {
+        RecipeCardExactStyle(
+            title = "Mexican Egg Mix",
+            rating = "4.5",
+            time = "15 min",
+            description = "A gentle combination of healthy chicken veggies with a Mexican taste.",
+            backgroundColor = PastelBleu
+        )
+        RecipeCardExactStyle(
+            title = "Italian Baked",
+            rating = "4.8",
+            time = "20 min",
+            description = "Italian baked spicy chicken green beans based together with cheese.",
+            backgroundColor = PastelJaune
+        )
+    }
+}
+
+@Composable
+private fun SectionCategories(categories: List<Categorie>) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = Espace.l),
+        horizontalArrangement = Arrangement.spacedBy(Espace.m)
+    ) {
+        items(categories, key = { it.idCategorie }) { categorie ->
+            CategoryExactItemStyle(
+                icon = ICONE_PAR_DEFAUT,
+                name = categorie.nom,
+                bgColor = PastelOrange
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Composants réutilisables
+// ---------------------------------------------------------------------------
 
 /**
  * Carte de recette standard avec un design superposé (overlapping).
  *
  * Utilise un [Box] pour positionner l'image de la recette de manière à ce qu'elle dépasse
- * de la carte de fond, créant un effet de profondeur 3D. Intègre un badge interactif "Save"
- * en bas à droite.
+ * de la carte de fond, créant un effet de profondeur. Intègre un badge "Save" en bas à droite.
  *
- * @param title Le nom principal de la recette affiché en gras.
+ * @param title Le nom principal de la recette.
  * @param rating La note de la recette sur 5 (ex: "4.5").
  * @param time La durée de préparation estimée (ex: "15 min").
- * @param description Une brève description. Le texte est automatiquement tronqué (Ellipsis)
- * s'il dépasse 3 lignes.
- * @param backgroundColor La couleur d'arrière-plan de la base de la carte.
+ * @param description Une brève description, tronquée au-delà de 3 lignes.
+ * @param backgroundColor La couleur d'arrière-plan de la carte.
  */
 @Composable
 fun RecipeCardExactStyle(
@@ -218,125 +298,155 @@ fun RecipeCardExactStyle(
     description: String,
     backgroundColor: Color
 ) {
-    val imageSize  = 100.dp
-    val saveHeight = 32.dp
-
     Box(
-        modifier = Modifier.width(200.dp),
+        modifier = Modifier.width(LargeurCarte),
         contentAlignment = Alignment.TopCenter
     ) {
-        // Décalée vers le bas de la moitié de l'image
+        // Carte de fond, décalée vers le bas de la moitié de l'image
         Column(
             modifier = Modifier
-                .padding(top = imageSize / 2, bottom = saveHeight / 2)
+                .padding(top = TailleImageCarte / 2, bottom = HauteurBadgeSave / 2)
                 .fillMaxWidth()
-                .background(backgroundColor, RoundedCornerShape(32.dp))
-                .padding(start = 20.dp, end = 20.dp, top = imageSize / 2 + 16.dp, bottom = saveHeight / 2 + 12.dp)
+                .background(backgroundColor, MaterialTheme.shapes.large)
+                .padding(
+                    start = Espace.m,
+                    end = Espace.m,
+                    top = TailleImageCarte / 2 + Espace.m,
+                    bottom = HauteurBadgeSave / 2 + Espace.sm
+                )
         ) {
-            // Titre
             Text(
                 text = title,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = Color.Black
+                style = MaterialTheme.typography.titleSmall,
+                color = TexteSurPastel
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Espace.s))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .background(color = Color.Gray.copy(alpha = 0.06f), shape = RoundedCornerShape(25))
-                        .padding(5.dp)) {
-                    Icon(Icons.Default.Star, contentDescription = "Rating", tint = Color(0xFFFF9800), modifier = Modifier.size(14.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(text = rating, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Espace.s)
+            ) {
+                Pastille {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "Rating",
+                        tint = CouleurEtoile,
+                        modifier = Modifier.size(TailleIcone.s)
+                    )
+                    Spacer(modifier = Modifier.width(Espace.xs))
+                    Text(
+                        text = rating,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TexteSurPastel
+                    )
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .background(color = Color.Gray.copy(alpha = 0.06f), shape = RoundedCornerShape(8.dp))
-                        .padding(5.dp)) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(text = "Niveau", fontSize = 12.sp, color = Color.Gray)
-                    Spacer(modifier = Modifier.width(8.dp))
+                Pastille {
+                    Text(
+                        text = "Niveau",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TexteDiscretSurPastel
+                    )
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Espace.s))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Timer, contentDescription = "Time", tint = Color.Gray, modifier = Modifier.size(14.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(text = time, fontSize = 12.sp, color = Color.Gray)
+                Icon(
+                    imageVector = Icons.Default.Timer,
+                    contentDescription = "Time",
+                    tint = TexteDiscretSurPastel,
+                    modifier = Modifier.size(TailleIcone.s)
+                )
+                Spacer(modifier = Modifier.width(Espace.xs))
+                Text(
+                    text = time,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TexteDiscretSurPastel
+                )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(Espace.sm))
 
             Text(
                 text = description,
-                fontSize = 12.sp,
-                color = Color.Gray,
-                lineHeight = 16.sp,
+                style = MaterialTheme.typography.bodySmall,
+                color = TexteDiscretSurPastel,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Espace.m))
         }
 
         Image(
-            painter = painterResource(id = R.drawable.ic_menu_gallery),
+            painter = painterResource(id = android.R.drawable.ic_menu_gallery),
             contentDescription = title,
             modifier = Modifier
-                .size(imageSize)
+                .size(TailleImageCarte)
                 .clip(CircleShape),
             contentScale = ContentScale.Crop
         )
 
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        BadgeSave(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 16.dp)
-                .height(saveHeight)
-                .background(Color.White, RoundedCornerShape(50))
-                .border(1.dp, Color(0xFFE57373), RoundedCornerShape(50))
-                .padding(horizontal = 12.dp)
-        ) {
-            Icon(
-                Icons.Default.Favorite,
-                contentDescription = "Save",
-                tint = Color(0xFFE57373),
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = "Save",
-                fontSize = 12.sp,
-                color = Color(0xFFE57373),
-                fontWeight = FontWeight.Bold
-            )
-        }
+                .padding(end = Espace.m)
+        )
     }
 }
 
+/** Petite pastille grise (note, niveau) : même forme et mêmes marges partout. */
+@Composable
+private fun Pastille(content: @Composable RowScope.() -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .background(PastilleSurPastel, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = Espace.s, vertical = Espace.xs),
+        content = content
+    )
+}
 
+/** Badge "Save" blanc à bordure corail, posé en bas à droite de la carte. */
+@Composable
+private fun BadgeSave(modifier: Modifier = Modifier) {
+    val corail = MaterialTheme.colorScheme.secondary
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .height(HauteurBadgeSave)
+            .background(FondBlanc, CircleShape)
+            .border(EpaisseurBordure, corail, CircleShape)
+            .padding(horizontal = Espace.sm)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Favorite,
+            contentDescription = "Save",
+            tint = corail,
+            modifier = Modifier.size(TailleIcone.m)
+        )
+        Spacer(modifier = Modifier.width(Espace.xs))
+        Text(
+            text = "Save",
+            style = MaterialTheme.typography.labelSmall,
+            color = corail
+        )
+    }
+}
 
 /**
  * Élément visuel représentant une catégorie de repas.
  *
- * Utilise un design vertical arrondi avec une bulle blanche interne contenant l'icône,
- * suivie du nom de la catégorie en bas.
+ * Pilule verticale arrondie avec une bulle blanche contenant l'icône,
+ * suivie du nom de la catégorie.
  *
- * @param icon L'icône représentative. Fournie ici sous forme de chaîne de caractères (emoji).
+ * @param icon L'icône représentative (emoji pour l'instant).
  * @param name Le libellé de la catégorie.
- * @param bgColor La couleur de fond de l'ensemble de la pilule.
+ * @param bgColor La couleur de fond de la pilule.
  */
 @Composable
 fun CategoryExactItemStyle(icon: String, name: String, bgColor: Color) {
@@ -344,24 +454,55 @@ fun CategoryExactItemStyle(icon: String, name: String, bgColor: Color) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .background(bgColor, CircleShape)
-            .padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 25.dp)
+            .padding(start = Espace.s, top = Espace.s, end = Espace.s, bottom = Espace.l)
     ) {
         Box(
             modifier = Modifier
-                .size(60.dp)
-                .background(Color.White, CircleShape),
+                .size(TailleBulleCategorie)
+                .background(FondBlanc, CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = icon, fontSize = 32.sp)
+            Text(text = icon, fontSize = TailleEmoji)
         }
 
-        Spacer(modifier = Modifier.height(15.dp))
+        Spacer(modifier = Modifier.height(Espace.sm))
 
         Text(
             text = name,
-            fontSize = 14.sp,
-            color = Color.Gray,
-            fontWeight = FontWeight.SemiBold
+            style = MaterialTheme.typography.labelLarge,
+            color = TexteDiscretSurPastel
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Aperçus
+// ---------------------------------------------------------------------------
+
+@Preview(showBackground = true, name = "Clair")
+@Preview(
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    name = "Sombre"
+)
+@Composable
+private fun VisuHomePagePreview() {
+    MyrTheme {
+        VisuHomePage(
+            categories = listOf(
+                Categorie(
+                    idCategorie = 1,
+                    nom = "Soupes",
+                    eCatPrincipale = true,
+                    typeCategorie = TypeCategorie.RECETTE
+                ),
+                Categorie(
+                    idCategorie = 2,
+                    nom = "Desserts",
+                    eCatPrincipale = true,
+                    typeCategorie = TypeCategorie.RECETTE
+                )
+            )
         )
     }
 }

@@ -8,20 +8,31 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.example.myr.data.local.AppDatabase
+import com.example.myr.data.local.entities.Categorie
 import com.example.myr.data.local.entities.Recette
+import com.example.myr.data.local.entities.TypeCategorie
+import com.example.myr.data.repository.CategorieRepository
 import com.example.myr.data.repository.RecetteRepository
+import com.example.myr.ui.accueil.AccueilViewModel
+import com.example.myr.ui.accueil.AccueilViewModelFactory
 import com.example.myr.ui.navigation.MainScreen
 import com.example.myr.ui.recette.RecetteViewModel
 import com.example.myr.ui.recette.RecetteViewModelFactory
+import com.example.myr.ui.theme.MyrTheme
 import kotlinx.coroutines.launch
 
 
 class MainActivity : ComponentActivity() {
-    private val repo by lazy {
-        RecetteRepository(AppDatabase.get(this).recetteDao())
-    }
+    private val db by lazy { AppDatabase.get(this) }
 
-    private val vm: RecetteViewModel by viewModels { RecetteViewModelFactory(repo) }
+    // Les repo
+    private val recetteRepo by lazy { RecetteRepository(db.recetteDao()) }
+    private val categorieRepo by lazy { CategorieRepository(db.categorieDao()) }
+
+    // Les ViewModel
+    private val recetteVM: RecetteViewModel by viewModels { RecetteViewModelFactory(recetteRepo) }
+    private val accueilVM: AccueilViewModel by viewModels { AccueilViewModelFactory(categorieRepo) }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,16 +51,59 @@ class MainActivity : ComponentActivity() {
 
         // TODO : A SUPPRIMER APRES
         lifecycleScope.launch {
-            AppDatabase.get(this@MainActivity).recetteDao().insertRecette(
+            // API : testerServeur()
+            /*AppDatabase.get(this@MainActivity).recetteDao().insertRecette(
                 Recette(
                     nom = "Soupe de carottes", niveau = 1, dureePrepa = 15,
                     dureeCuisson = 30, nbrPrs = 4
                 )
             )
+            AppDatabase.get(this@MainActivity).categorieDao().insertCategorie(
+                Categorie(
+                    nom = "Viande", eCatPrincipale = true, typeCategorie = TypeCategorie.INGREDIENT
+                )
+            )
+            AppDatabase.get(this@MainActivity).categorieDao().insertCategorie(
+                Categorie(
+                    nom = "Poisson", eCatPrincipale = true, typeCategorie = TypeCategorie.INGREDIENT
+                )
+            )
+            AppDatabase.get(this@MainActivity).categorieDao().insertCategorie(
+                Categorie(
+                    nom = "Légume", eCatPrincipale = true, typeCategorie = TypeCategorie.INGREDIENT
+                )
+            )
+            AppDatabase.get(this@MainActivity).categorieDao().insertCategorie(
+                Categorie(
+                    nom = "Pâtes", eCatPrincipale = true, typeCategorie = TypeCategorie.INGREDIENT
+                )
+            )
+            AppDatabase.get(this@MainActivity).categorieDao().insertCategorie(
+                Categorie(
+                    nom = "Riz", eCatPrincipale = true, typeCategorie = TypeCategorie.INGREDIENT
+                )
+            )
+            AppDatabase.get(this@MainActivity).categorieDao().insertCategorie(
+                Categorie(
+                    nom = "Oeuf", eCatPrincipale = true, typeCategorie = TypeCategorie.INGREDIENT
+                )
+            )
+            AppDatabase.get(this@MainActivity).categorieDao().insertCategorie(
+                Categorie(
+                    nom = "Fromage", eCatPrincipale = true, typeCategorie = TypeCategorie.INGREDIENT
+                )
+            )
+            AppDatabase.get(this@MainActivity).categorieDao().insertCategorie(
+                Categorie(
+                    nom = "Fruit ", eCatPrincipale = true, typeCategorie = TypeCategorie.INGREDIENT
+                )
+            )*/
         }
 
         setContent {
-            MainScreen(vm)
+            MyrTheme {
+                MainScreen(recetteVM, accueilVM)
+            }
         }
     }
 }

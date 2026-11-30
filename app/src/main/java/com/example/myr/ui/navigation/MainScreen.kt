@@ -11,12 +11,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.lifecycle.ViewModel
+import com.example.myr.ui.accueil.AccueilViewModel
 import com.example.myr.ui.explorer.BibliothequeEcran
 import com.example.myr.ui.explorer.CategoriesEcran
 import com.example.myr.ui.courses.GestionAlimentaireEcran
 import com.example.myr.ui.planning.PlanningEcran
-import com.example.myr.ui.stockbatch.StockBatchEcran
 import com.example.myr.ui.accueil.HomePage
 import com.example.myr.ui.recette.RecetteViewModel
 import com.example.myr.ui.recette.VisuRecetteEcran
@@ -40,7 +39,7 @@ import com.example.myr.ui.recette.VisuRecetteEcran
  */
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun MainScreen(vm: RecetteViewModel) {
+fun MainScreen(recetteVM: RecetteViewModel, accueilVM: AccueilViewModel) {
     // On retient quel onglet est sélectionné
     var tab by remember { mutableStateOf(BottomTab.Accueil) }
     val appBackground = Color(0xFFF8F9FA)
@@ -63,11 +62,11 @@ fun MainScreen(vm: RecetteViewModel) {
                 BibliothequeEcran(onBack = { afficherBibliotheque = false })
             } else {
                 when (tab) {
-                    BottomTab.Accueil -> HomePage()
+                    BottomTab.Accueil -> HomePage(vm = accueilVM)
                     BottomTab.Explorer -> CategoriesEcran(
                         onOuvrirBibliotheque = { afficherBibliotheque = true }
                     )
-                    BottomTab.Creer -> VisuRecetteEcran(vm = vm, idRecette = 1)
+                    BottomTab.Creer -> VisuRecetteEcran(vm = recetteVM, idRecette = 1)
                     BottomTab.Planning -> PlanningEcran(onGenererCourses = {
                         tab = BottomTab.Courses
                     })

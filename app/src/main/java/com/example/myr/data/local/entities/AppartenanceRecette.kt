@@ -6,7 +6,7 @@ import androidx.room.Index
 
 @Entity(
     tableName = "appartenancerecette",
-    primaryKeys = ["idRecette, idCategorie"],
+    primaryKeys = ["idRecette", "idCategorie"],
     foreignKeys = [
         ForeignKey(
             entity = Recette::class,
